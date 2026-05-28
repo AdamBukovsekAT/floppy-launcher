@@ -12,13 +12,13 @@
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
-	<Version>1.0.0</Version>
-	<Company>FloppyLauncher</Company>
-	<Product>Floppy Launcher</Product>
-	<Description>Launch games and programs from a floppy disk</Description>
-	<Copyright>2025 FloppyLauncher contributors</Copyright>
-	<RepositoryUrl>https://codeberg.org/AdamBukovsek/floppy-launcher</RepositoryUrl>
-	<RepositoryType>git</RepositoryType>
+    <Version>1.0.0</Version>
+    <Company>FloppyLauncher</Company>
+    <Product>Floppy Launcher</Product>
+    <Description>Launch games and programs from a floppy disk</Description>
+    <Copyright>2025 FloppyLauncher contributors</Copyright>
+    <RepositoryUrl>https://codeberg.org/AdamBukovsek/floppy-launcher</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -54,6 +54,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BubbleTooltip.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="DriveWatcher.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>

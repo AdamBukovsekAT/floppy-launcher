@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -14,6 +15,28 @@ namespace FloppyLauncher
         private readonly DriveWatcher _driveWatcher;
         private readonly LaunchHandler _launchHandler;
         private bool _disposed;
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NOTIFYICONIDENTIFIER
+        {
+            public uint cbSize;
+            public IntPtr hWnd;
+            public uint uID;
+            public Guid guidItem;
+        }
+
+        [DllImport("shell32.dll", SetLastError = true)]
+        private static extern int Shell_NotifyIconGetRect(
+            ref NOTIFYICONIDENTIFIER identifier, out RECT iconLocation);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr child, string className, string windowName);
 
         public TrayApplication()
         {
@@ -114,10 +137,65 @@ namespace FloppyLauncher
 
         private void ShowBalloon(string title, string message, ToolTipIcon icon)
         {
-            _trayIcon.BalloonTipTitle = title;
-            _trayIcon.BalloonTipText = message;
-            _trayIcon.BalloonTipIcon = icon;
-            _trayIcon.ShowBalloonTip(4000);
+            bool isError = icon == ToolTipIcon.Error;
+
+            var bubble = new BubbleTooltip(title, message, isError);
+
+            Rectangle iconBounds = GetTrayIconBounds();
+            bubble.ShowAbove(iconBounds);
+        }
+
+        private Rectangle GetTrayIconBounds()
+        {
+            try
+            {
+                // Get the private window field from NotifyIcon via reflection
+                var winField = typeof(NotifyIcon)
+                    .GetField("window", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var idField = typeof(NotifyIcon)
+                    .GetField("id", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+                if (winField == null || idField == null)
+                    return FallbackBounds();
+
+                var window = winField.GetValue(_trayIcon) as NativeWindow;
+                var id = (int)idField.GetValue(_trayIcon);
+
+                if (window == null)
+                    return FallbackBounds();
+
+                var nid = new NOTIFYICONIDENTIFIER
+                {
+                    cbSize = (uint)Marshal.SizeOf(typeof(NOTIFYICONIDENTIFIER)),
+                    hWnd = window.Handle,
+                    uID = (uint)id
+                };
+
+                RECT r;
+                if (Shell_NotifyIconGetRect(ref nid, out r) == 0)
+                    return new Rectangle(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+            }
+            catch { }
+
+            return FallbackBounds();
+        }
+
+        private Rectangle FallbackBounds()
+        {
+            IntPtr taskbar = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Shell_TrayWnd", null);
+            if (taskbar != IntPtr.Zero)
+            {
+                RECT r;
+                if (GetWindowRect(taskbar, out r))
+                {
+                    Rectangle taskbarRect = new Rectangle(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+                    Rectangle screen = Screen.FromRectangle(taskbarRect).WorkingArea;
+                    return new Rectangle(screen.Right - 160, screen.Bottom - 24, 16, 16);
+                }
+            }
+
+            Rectangle fallback = Screen.PrimaryScreen.WorkingArea;
+            return new Rectangle(fallback.Right - 160, fallback.Bottom - 24, 16, 16);
         }
 
         private static System.Drawing.Icon GetTrayIcon()
