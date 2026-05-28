@@ -1,0 +1,37 @@
+; ─────────────────────────────────────────────────────────────────────────────
+; Floppy Launcher — sample launch.txt
+;
+; Place ONE of the lines below (without the comment) into a file called
+; "launch.txt" on your floppy disk.
+; ─────────────────────────────────────────────────────────────────────────────
+
+; ── Steam ─────────────────────────────────────────────────────────────────────
+; Replace 620 with your game's Steam App ID.
+; Find the App ID on the game's Steam store page URL:
+;   https://store.steampowered.com/app/620/  → App ID is 620 (Portal 2)
+;
+; Example:
+steam_620
+
+; ── Epic Games ────────────────────────────────────────────────────────────────
+; Replace "Fortnite" with your game's Epic App Name.
+; The App Name is NOT the display name — find it in the Epic launcher's
+; game properties, or look it up at:
+;   https://store.epicgames.com/
+;
+; Common App Names:
+;   Fortnite         → epic_Fortnite
+;   Rocket League    → epic_Sugar      (yes, really — the internal name)
+;   Borderlands 3    → epic_Catnip
+;
+; Example:
+epic_Fortnite
+
+; ── Any file / program ────────────────────────────────────────────────────────
+; Full absolute path to any executable, document, or URL.
+; Windows will open it with the correct application automatically.
+;
+; Examples:
+C:\Games\MyGame.exe
+C:\Users\Adam\Documents\MyProject.docx
+https://www.example.com
