@@ -1,0 +1,64 @@
+# .forgejo/workflows/release.yml
+#
+# Triggers on any tag pushed as "v*" (e.g. v1.0.0, v1.2.3)
+# Builds the project using MSBuild (.NET Framework 4.7.2),
+# creates the Inno Setup installer, and publishes a Codeberg Release
+# with the installer .exe attached.
+#
+# How to trigger a release:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── 2. Set up MSBuild ────────────────────────────────────────────────────
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # ── 3. Setup NuGet ───────────────────────────────────────────────────────
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      # ── 4. Restore NuGet packages ────────────────────────────────────────────
+      - name: Restore packages
+        run: nuget restore FloppyLauncher.sln
+
+      # ── 5. Build in Release mode ─────────────────────────────────────────────
+      - name: Build
+        run: |
+          msbuild FloppyLauncher.sln /p:Configuration=Release /p:Platform="Any CPU"
+
+      # ── 6. Install Inno Setup ────────────────────────────────────────────────
+      - name: Install Inno Setup
+        run: choco install innosetup --yes
+
+      # ── 7. Build installer ───────────────────────────────────────────────────
+      - name: Build installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\FloppyLauncher.iss
+
+      # ── 8. Create Codeberg Release & upload installer ────────────────────────
+      - name: Create Release
+        uses: actions/forgejo-release@v2
+        with:
+          direction: upload
+          tag: ${{ github.ref_name }}
+          release-name: "Floppy Launcher ${{ github.ref_name }}"
+          body: |
+            See [CHANGELOG.md](https://codeberg.org/AdamBukovsek/floppy-launcher/src/branch/main/CHANGELOG.md) for what's new.
+          files: installer/output/FloppyLauncher-Setup-*.exe
+          token: ${{ secrets.CODEBERG_TOKEN }}
