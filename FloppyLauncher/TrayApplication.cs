@@ -103,10 +103,11 @@ namespace FloppyLauncher
                 {
                     string content = System.IO.File.ReadAllText(dlg.FileName).Trim();
                     var result = _launchHandler.Launch(content);
-                    MessageBox.Show(result.Message,
-                        result.Success ? "Launched" : "Launch failed",
-                        MessageBoxButtons.OK,
-                        result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+                    ShowBalloon(
+                        result.Success ? "Launching..." : "Launch failed",
+                        result.Message,
+                        result.Success ? ToolTipIcon.Info : ToolTipIcon.Error
+                        );
                 }
             }
         }
