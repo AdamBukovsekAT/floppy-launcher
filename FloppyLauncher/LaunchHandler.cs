@@ -64,8 +64,8 @@ namespace FloppyLauncher
             {
                 string resolved = target;
 
-                if (!Uri.IsWellFormedUriString(target, UriKind.Absolute) ||
-                    !File.Exists(target) ||
+                if (!Uri.IsWellFormedUriString(target, UriKind.Absolute) &&
+                    !File.Exists(target) &&
                     !Directory.Exists(target))
                 {
                     return LaunchResult.Fail(
